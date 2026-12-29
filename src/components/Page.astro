@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import '../styles/global.css';
+import Brain from './Brain.astro';
+import Workflow from './Workflow.astro';
+import { text, links, type Lang } from '../data/text';
+import { projects } from '../data/projects';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = text[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const paths = { en: base, pt: `${base}pt/` };
+const other = lang === 'en' ? 'pt' : 'en';
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const [user, domain] = links.email.split('@');
+const sections = ['projects', 'workflow', 'about', 'contact'] as const;
+---
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href={absolute(paths[lang])} />
+    <link rel="alternate" hreflang="en" href={absolute(paths.en)} />
+    <link rel="alternate" hreflang="pt-BR" href={absolute(paths.pt)} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={`${base}fonts/host-grotesk.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`@font-face{font-family:"Host Grotesk";font-weight:300 800;font-display:swap;src:url(${base}fonts/host-grotesk.woff2) format("woff2")}`}></style>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="top">
+      <nav aria-label={t.menu}>
+        {sections.map((id) => <a href={`#${id}`}>{t.nav[id]}</a>)}
+      </nav>
+      <a href={paths[other]} lang={text[other].htmlLang} hreflang={text[other].htmlLang}>{t.otherLang}</a>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero">
+        <div class="who">
+          {/* PHOTO: put portrait.jpg in src/assets and swap this block for <Image class="photo" src={portrait} alt={t.photoAlt} />. The 4:5 crop is automatic. */}
+          <svg class="photo" viewBox="0 0 80 100" aria-hidden="true">
+            <circle cx="40" cy="41" r="16" />
+            <path d="M8 100c0-22 14-34 32-34s32 12 32 34z" />
+          </svg>
+          <h1>Marcus Ferreira</h1>
+          <p class="role">{t.role}</p>
+          <p class="tagline">{t.tagline}</p>
+          <p class="actions"><a class="button" href="#projects">{t.seeProjects}</a><a href="#contact">{t.nav.contact}</a></p>
+        </div>
+        <Brain lang={lang} />
+      </section>
+
+      <section id="projects">
+        <h2>{t.nav.projects}</h2>
+        <div class="projects">
+          {projects.map((p) => (
+            <article>
+              {p.preview && (
+                <Image src={p.preview.src} alt={p.preview.alt[lang]} widths={[640, 1024, 1600, 2560]} sizes="(max-width: 800px) 92vw, 87vw" />
+              )}
+              <h3>{p.name}</h3>
+              <div>
+                {p.inDevelopment && <p class="status">{t.inDevelopment}</p>}
+                <p>{p.description[lang]}</p>
+                <p class="stack">{p.stack.join(', ')}</p>
+                <p class="links">
+                  {p.demo && <a href={p.demo}>{t.demo}</a>}
+                  <a href={p.github} aria-label={`${t.code}: ${p.name}`}>{t.code}</a>
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="workflow">
+        <h2>{t.nav.workflow}</h2>
+        <p class="intro">{t.workflowIntro}</p>
+        <Workflow lang={lang} />
+        <h3 class="checks-title">{t.checksTitle}</h3>
+        <div class="checks">
+          {t.checks.map((c) => <p><strong>{c.project}</strong> {c.text}</p>)}
+          <p class="decisions">
+            {t.decisions}{' '}
+            {projects.map((p, i) => <>{i > 0 && ', '}<a href={`${p.github}/blob/main/docs/decisions.md`}>{p.name}</a></>)}
+          </p>
+        </div>
+      </section>
+
+      <section id="about">
+        <h2>{t.nav.about}</h2>
+        <div>
+          <p class="intro">{t.about}</p>
+          <dl>
+            {t.facts.map(([term, fact]) => <div><dt>{term}</dt><dd set:html={fact} /></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2>{t.contactTitle}</h2>
+        <div>
+          <a class="email" href={`mailto:${links.email}`}>{user}<wbr />@{domain}</a>
+          <p class="links">
+            <a href={links.linkedin}>LinkedIn</a>
+            <a href={links.github}>GitHub</a>
+            <a href={`${base}cv/marcus-ferreira-${lang}.pdf`}>{t.resume}</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        {t.credit} <span lang="en">Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University.</span>
+        {' '}{t.font} (<a href={`${base}fonts/LICENSE.txt`}>{t.fontLicense}</a>).
+      </p>
+    </footer>
+  </body>
+</html>

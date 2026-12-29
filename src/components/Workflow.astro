@@ -1,0 +1,41 @@
+---
+import { newProject, ongoingProject, shared, interfaceStep, type Step } from '../data/workflow';
+import type { Lang } from '../data/text';
+
+const { lang } = Astro.props as { lang: Lang };
+const build = shared.steps[1];
+const groups = [
+  { ...newProject, class: 'lane new' },
+  { ...ongoingProject, class: 'lane ongoing' },
+  { ...shared, class: 'lane shared' },
+];
+const branch = (step: Step) => step === build;
+---
+<div class="flow">
+  {groups.map((group) => (
+    <div class={group.class}>
+      <h3>{group.title[lang]}</h3>
+      <ol role="list">
+        {group.steps.map((step) => (
+          <li class="step">
+            <div>
+              <h4>{step.title[lang]}</h4>
+              <code>{step.skill}</code>
+              <p>{step.why[lang]}</p>
+              {step.proof && <p><a href={step.proof.href}>{step.proof.text[lang]}</a></p>}
+            </div>
+            {branch(step) && <i class="twig" aria-hidden="true"></i>}
+            {branch(step) && (
+              <div class="branch">
+                <h4>{interfaceStep.title[lang]}</h4>
+                <code>{interfaceStep.skill}</code>
+                <p>{interfaceStep.why[lang]}</p>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
+  <div class="join" aria-hidden="true"></div>
+</div>

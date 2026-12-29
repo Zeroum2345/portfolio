@@ -1,0 +1,18 @@
+---
+import { text, type Lang } from '../data/text';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = text[lang];
+// Same order as NOS in brain.js.
+const sections = ['projects', 'workflow', 'about', 'contact'] as const;
+---
+<nav class="brain" aria-label={t.brainMenu}>
+  <canvas aria-hidden="true"></canvas>
+  {sections.map((id) => <a class="node" href={`#${id}`}><span>{t.nav[id]}</span></a>)}
+  <button class="motion" type="button" aria-label={t.pause} data-pause={t.pause} data-play={t.play} hidden>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z" /><path class="i-play" d="M5 3l8 5-8 5z" /></svg>
+  </button>
+</nav>
+<script>
+  import '../scripts/brain.js';
+</script>
