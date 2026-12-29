@@ -84,6 +84,7 @@ test('the brain is dark lines on the page color', async ({ page }) => {
 });
 
 test('the brain sways until paused', async ({ page }) => {
+  test.slow();
   await page.goto('./');
   await page.waitForTimeout(3000);
   const before = await nodePositions(page);
@@ -92,9 +93,12 @@ test('the brain sways until paused', async ({ page }) => {
   const button = page.locator('.motion');
   await button.click();
   await expect(button).toHaveAccessibleName('Resume motion');
-  // it eases to a stop, then must stay still past the 2 s idle delay
-  await page.waitForTimeout(2000);
-  const paused = await nodePositions(page);
+  // it finishes turning to the mouse, slowly on a machine without a GPU, then must stay still past the 2 s idle delay
+  let paused = '';
+  await expect.poll(async () => {
+    const last = paused;
+    return (paused = await nodePositions(page)) === last;
+  }, { intervals: [700], timeout: 25_000 }).toBe(true);
   await page.waitForTimeout(2500);
   expect(await nodePositions(page)).toBe(paused);
 });

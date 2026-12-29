@@ -89,7 +89,7 @@ function passo(t) {
     X[i] = x + a * H[i] * 14; Y[i] = y - vy * H[i] * 14; Z[i] = pz;           // perto do ponteiro, a malha se ergue pela própria normal
   }
   pinta(gira);
-  if (vivo) acorda(); else antes = 0;
+  if (vivo) quadro = requestAnimationFrame(passo);   // sem acorda(), que zera o relógio
 }
 
 // só pontos e ligações. Cada triângulo apaga o que está atrás dele, sem ser pintado: senão as duas faces do cérebro se misturam
